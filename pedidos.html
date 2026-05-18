@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Napoli d'Oro — Cardápio & Delivery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --crust: #1a0f02; --ember: #c4380a; --gold: #d4a017;
+      --cream: #f5ead6; --smoke: #2e1c0a; --ash: #8a6a4a;
+      --white: #fdf8f0; --green: #25D366; --panel: #231508;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--crust); color: var(--cream); font-family: 'Cormorant Garamond', Georgia, serif; min-height: 100vh; }
+    body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.3; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"); }
+
+    /* ── TOP BAR ── */
+    .topbar { background: var(--smoke); border-bottom: 1px solid rgba(212,160,23,.15); padding: .9rem 2.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 200; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; color: var(--gold); text-decoration: none; }
+    .logo span { font-style: italic; color: var(--cream); }
+    .back-link { font-family: 'Bebas Neue', sans-serif; font-size: .85rem; letter-spacing: .15em; color: var(--ash); text-decoration: none; transition: color .2s; }
+    .back-link:hover { color: var(--gold); }
+    .cart-btn { font-family: 'Bebas Neue', sans-serif; font-size: .85rem; letter-spacing: .12em; background: var(--ember); color: #fff; border: none; padding: .55rem 1.4rem; cursor: pointer; display: flex; align-items: center; gap: .5rem; transition: background .2s; }
+    .cart-btn:hover { background: #d94010; }
+    .cart-count { background: var(--gold); color: var(--crust); border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; }
+
+    /* ── HERO STRIP ── */
+    .page-hero { background: linear-gradient(to right, var(--smoke), var(--crust)); padding: 3rem 2.5rem; border-bottom: 1px solid rgba(212,160,23,.1); }
+    .page-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; }
+    .page-hero h1 em { font-style: italic; color: var(--gold); }
+    .page-hero p { font-size: 1.1rem; color: var(--ash); margin-top: .5rem; }
+
+    /* ── LAYOUT ── */
+    .layout { display: grid; grid-template-columns: 1fr 380px; gap: 0; min-height: calc(100vh - 60px); }
+    .menu-col { padding: 2.5rem; border-right: 1px solid rgba(212,160,23,.1); }
+    .order-col { padding: 2.5rem; background: var(--panel); position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; display: flex; flex-direction: column; }
+
+    /* ── CATEGORY TABS ── */
+    .cat-tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .cat-tab { font-family: 'Bebas Neue', sans-serif; font-size: .82rem; letter-spacing: .15em; padding: .5rem 1.2rem; border: 1px solid rgba(212,160,23,.2); color: var(--ash); background: none; cursor: pointer; transition: all .2s; }
+    .cat-tab.active,.cat-tab:hover { color: var(--gold); border-color: var(--gold); background: rgba(212,160,23,.06); }
+
+    /* ── CATEGORY HEADER ── */
+    .cat-header { font-family: 'Bebas Neue', sans-serif; font-size: .8rem; letter-spacing: .3em; color: var(--ember); margin-bottom: 1.2rem; margin-top: 2.5rem; padding-bottom: .6rem; border-bottom: 1px solid rgba(212,160,23,.12); }
+    .cat-header:first-child { margin-top: 0; }
+
+    /* ── PIZZA LIST ── */
+    .pizza-list { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; }
+    .pizza-item { display: flex; gap: 1.2rem; background: rgba(255,255,255,.025); border: 1px solid rgba(212,160,23,.08); padding: 1.2rem; transition: border-color .2s; }
+    .pizza-item:hover { border-color: rgba(212,160,23,.25); }
+    .pizza-img { width: 90px; height: 90px; object-fit: cover; flex-shrink: 0; }
+    .pizza-details { flex: 1; }
+    .pizza-item-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--white); margin-bottom: .2rem; }
+    .pizza-item-desc { font-size: .9rem; color: var(--ash); line-height: 1.5; margin-bottom: .6rem; }
+    .pizza-item-footer { display: flex; align-items: center; justify-content: space-between; }
+    .pizza-item-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--gold); letter-spacing: .05em; }
+    .add-btn { font-family: 'Bebas Neue', sans-serif; font-size: .8rem; letter-spacing: .12em; background: var(--ember); color: #fff; border: none; padding: .45rem 1.1rem; cursor: pointer; transition: background .2s, transform .1s; }
+    .add-btn:hover { background: #d94010; transform: scale(1.04); }
+    .add-btn:active { transform: scale(.97); }
+    .add-btn.added { background: #2a7a2a; }
+
+    /* ── ORDER PANEL ── */
+    .order-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(212,160,23,.15); }
+    .order-title span { color: var(--gold); font-style: italic; }
+    .cart-empty { text-align: center; padding: 2rem 0; color: var(--ash); font-style: italic; font-size: 1rem; }
+    .cart-items { flex: 1; overflow-y: auto; margin-bottom: 1rem; }
+    .cart-item { display: flex; align-items: center; gap: .8rem; padding: .8rem 0; border-bottom: 1px solid rgba(212,160,23,.08); }
+    .cart-item-name { flex: 1; font-size: 1rem; color: var(--cream); }
+    .qty-ctrl { display: flex; align-items: center; gap: .4rem; }
+    .qty-btn { width: 24px; height: 24px; background: rgba(212,160,23,.15); border: 1px solid rgba(212,160,23,.3); color: var(--gold); font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; line-height: 1; }
+    .qty-btn:hover { background: rgba(212,160,23,.3); }
+    .qty-num { font-family: 'Bebas Neue', sans-serif; font-size: .95rem; color: var(--white); min-width: 20px; text-align: center; }
+    .cart-item-price { font-family: 'Bebas Neue', sans-serif; font-size: .95rem; color: var(--gold); min-width: 55px; text-align: right; }
+    .remove-btn { background: none; border: none; color: rgba(138,106,74,.5); cursor: pointer; font-size: 1.1rem; padding: 0 .2rem; transition: color .2s; }
+    .remove-btn:hover { color: var(--ember); }
+    .cart-total { border-top: 1px solid rgba(212,160,23,.2); padding-top: 1rem; margin-top: .5rem; display: flex; justify-content: space-between; align-items: baseline; }
+    .total-label { font-family: 'Bebas Neue', sans-serif; font-size: .85rem; letter-spacing: .15em; color: var(--ash); }
+    .total-value { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--gold); }
+
+    /* ── FORM SECTIONS ── */
+    .form-section { margin-top: 1.5rem; }
+    .form-section-title { font-family: 'Bebas Neue', sans-serif; font-size: .78rem; letter-spacing: .25em; color: var(--ember); margin-bottom: .8rem; padding-bottom: .4rem; border-bottom: 1px solid rgba(196,56,10,.2); }
+    .field { margin-bottom: .7rem; }
+    .field label { font-family: 'Bebas Neue', sans-serif; font-size: .72rem; letter-spacing: .18em; color: var(--ash); display: block; margin-bottom: .3rem; }
+    .field input, .field select, .field textarea { width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(212,160,23,.18); color: var(--cream); padding: .7rem .9rem; font-family: 'Cormorant Garamond', serif; font-size: .95rem; outline: none; transition: border-color .2s; -webkit-appearance: none; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color: var(--gold); }
+    .field select option { background: var(--crust); }
+    .field textarea { resize: vertical; min-height: 60px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .field-row3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .6rem; }
+
+    /* ── PAGAMENTO ── */
+    .pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .7rem; }
+    .pay-opt { position: relative; }
+    .pay-opt input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+    .pay-opt label { display: flex; align-items: center; gap: .5rem; padding: .65rem .9rem; border: 1px solid rgba(212,160,23,.18); cursor: pointer; font-family: 'Bebas Neue', sans-serif; font-size: .78rem; letter-spacing: .1em; color: var(--ash); transition: all .2s; }
+    .pay-opt input:checked + label { border-color: var(--gold); color: var(--gold); background: rgba(212,160,23,.08); }
+    .pay-opt label:hover { border-color: rgba(212,160,23,.4); color: var(--cream); }
+    .pay-icon { font-size: 1rem; }
+    .troco-field { display: none; }
+    .troco-field.show { display: block; }
+
+    /* ── SEND BUTTON ── */
+    .send-btn { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: .15em; background: var(--green); color: #fff; border: none; width: 100%; padding: 1.1rem; cursor: pointer; margin-top: 1.2rem; display: flex; align-items: center; justify-content: center; gap: .7rem; transition: background .2s, transform .15s, box-shadow .2s; box-shadow: 0 4px 20px rgba(37,211,102,.3); }
+    .send-btn:hover { background: #1ebe5d; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(37,211,102,.45); }
+    .send-btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+    .send-btn:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ember); color: #fff; font-family: 'Bebas Neue', sans-serif; font-size: .9rem; letter-spacing: .12em; padding: .9rem 2rem; z-index: 9998; opacity: 0; transition: all .4s; border-radius: 2px; white-space: nowrap; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.ok { background: var(--green); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .order-col { position: static; height: auto; }
+      .menu-col { border-right: none; padding: 1.5rem; }
+      .order-col { padding: 1.5rem; }
+    }
+    @media(max-width: 600px) {
+      .pay-options { grid-template-columns: 1fr 1fr; }
+      .field-row3 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <a href="pizzaria.html" class="back-link">← Voltar ao Site</a>
+  <a href="pizzaria.html" class="logo">Napoli <span>d'Oro</span></a>
+  <button class="cart-btn" onclick="scrollToCart()">
+    🛒 Carrinho <span class="cart-count" id="cart-count">0</span>
+  </button>
+</div>
+
+<!-- HERO -->
+<div class="page-hero">
+  <h1>Cardápio <em>Delivery</em></h1>
+  <p>Escolha suas pizzas, informe o endereço e envie seu pedido pelo WhatsApp. Simples assim! 🍕</p>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <!-- MENU COLUMN -->
+  <div class="menu-col">
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div id="menu-list"></div>
+  </div>
+
+  <!-- ORDER COLUMN -->
+  <div class="order-col" id="order-col">
+    <div class="order-title">Seu Pedido <span>✦</span></div>
+    <div class="cart-items" id="cart-items">
+      <div class="cart-empty" id="cart-empty">Nenhum item ainda.<br>Adicione pizzas ao lado! 🍕</div>
+    </div>
+    <div id="cart-total-wrap" style="display:none">
+      <div class="cart-total"><span class="total-label">Total do Pedido</span><span class="total-value" id="cart-total">R$ 0</span></div>
+    </div>
+
+    <!-- ENDEREÇO -->
+    <div class="form-section">
+      <div class="form-section-title">📍 Endereço de Entrega</div>
+      <div class="field"><label>Rua / Avenida *</label><input type="text" id="e-rua" placeholder="Ex: Rua das Flores" /></div>
+      <div class="field-row">
+        <div class="field"><label>Quadra</label><input type="text" id="e-quadra" placeholder="Ex: Q 15" /></div>
+        <div class="field"><label>Lote</label><input type="text" id="e-lote" placeholder="Ex: L 08" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Número *</label><input type="text" id="e-num" placeholder="Ex: 248" /></div>
+        <div class="field"><label>Complemento</label><input type="text" id="e-comp" placeholder="Apto, bloco..." /></div>
+      </div>
+      <div class="field"><label>Bairro *</label><input type="text" id="e-bairro" placeholder="Ex: Jardim América" /></div>
+      <div class="field"><label>Referência (opcional)</label><input type="text" id="e-ref" placeholder="Ex: Próximo ao Colégio..." /></div>
+    </div>
+
+    <!-- DADOS CLIENTE -->
+    <div class="form-section">
+      <div class="form-section-title">👤 Seus Dados</div>
+      <div class="field"><label>Nome *</label><input type="text" id="c-nome" placeholder="Seu nome completo" /></div>
+      <div class="field"><label>Telefone / WhatsApp *</label><input type="tel" id="c-tel" placeholder="(62) 99999-9999" /></div>
+    </div>
+
+    <!-- PAGAMENTO -->
+    <div class="form-section">
+      <div class="form-section-title">💳 Forma de Pagamento</div>
+      <div class="pay-options">
+        <div class="pay-opt">
+          <input type="radio" name="pagamento" id="pay-dinheiro" value="Dinheiro" onchange="onPayChange()">
+          <label for="pay-dinheiro"><span class="pay-icon">💵</span> Dinheiro</label>
+        </div>
+        <div class="pay-opt">
+          <input type="radio" name="pagamento" id="pay-debito" value="Débito" onchange="onPayChange()">
+          <label for="pay-debito"><span class="pay-icon">💳</span> Débito</label>
+        </div>
+        <div class="pay-opt">
+          <input type="radio" name="pagamento" id="pay-credito" value="Crédito" onchange="onPayChange()">
+          <label for="pay-credito"><span class="pay-icon">💳</span> Crédito</label>
+        </div>
+        <div class="pay-opt">
+          <input type="radio" name="pagamento" id="pay-pix" value="Pix na hora" onchange="onPayChange()">
+          <label for="pay-pix"><span class="pay-icon">⚡</span> Pix</label>
+        </div>
+      </div>
+
+      <!-- Troco (só aparece para Dinheiro) -->
+      <div class="troco-field" id="troco-wrap">
+        <div class="field">
+          <label>Precisa de troco?</label>
+          <select id="precisa-troco" onchange="onTrocoChange()">
+            <option value="nao">Não preciso de troco</option>
+            <option value="sim">Sim, preciso de troco</option>
+          </select>
+        </div>
+        <div class="field" id="troco-valor-wrap" style="display:none">
+          <label>Troco para quanto? *</label>
+          <input type="text" id="troco-valor" placeholder="Ex: R$ 100,00" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:.5rem">
+        <label>Observações do Pedido</label>
+        <textarea id="p-obs" placeholder="Alguma preferência? Ex: sem cebola, ponto da massa..."></textarea>
+      </div>
+    </div>
+
+    <button class="send-btn" onclick="enviarPedido()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+      Enviar Pedido via WhatsApp
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ══════════════════════════════════════════════
+  //  ⚠️  TROQUE pelo número real da pizzaria
+  const WHATSAPP_PIZZARIA = '5562999999999';
+  // ══════════════════════════════════════════════
+
+  // ── CARDÁPIO COMPLETO ──
+  const CARDAPIO = [
+    {
+      cat: 'Clássicas',
+      items: [
+        { id: 1, nome: 'Margherita D.O.P.', desc: 'Molho San Marzano, mozzarella de búfala, manjericão fresco e azeite extra virgem siciliano.', preco: 62, img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&q=70' },
+        { id: 2, nome: 'Diavola', desc: 'Salame picante calabrese, molho picante, mozzarella fior di latte e pimenta calabresa.', preco: 74, img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&q=70' },
+        { id: 3, nome: 'Marinara', desc: 'Molho San Marzano, alho fatiado, orégano fresco e azeite extra virgem. A pizza mais antiga de Nápoles.', preco: 52, img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&q=70' },
+        { id: 4, nome: 'Napoletana', desc: 'Molho de tomate, mozzarella, anchovas, alcaparras, azeitonas pretas e orégano.', preco: 68, img: 'https://images.unsplash.com/photo-1601924582970-9238bcb495d9?w=300&q=70' },
+      ]
+    },
+    {
+      cat: 'Especiais',
+      items: [
+        { id: 5, nome: 'Quattro Formaggi', desc: 'Mozzarella, gorgonzola DOP, parmesão reggiano e taleggio com fio de mel de acácia.', preco: 82, img: 'https://images.unsplash.com/photo-1601924582970-9238bcb495d9?w=300&q=70' },
+        { id: 6, nome: 'Prosciutto e Funghi', desc: 'Presunto de Parma 24 meses, cogumelos porcini, mozzarella e trufa negra ralada na hora.', preco: 88, img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&q=70' },
+        { id: 7, nome: 'Burrata Napoli', desc: 'Burrata fresca importada, tomate cherry assado, pesto de manjericão e rúcula selvagem.', preco: 95, img: 'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=300&q=70' },
+        { id: 8, nome: 'Nduja Speciale', desc: 'Nduja calabresa artesanal, stracciatella, cebola caramelizada e azeite com alho negro.', preco: 92, img: 'https://images.unsplash.com/photo-1555072956-7758afb20e8f?w=300&q=70' },
+        { id: 9, nome: 'Bismarck', desc: 'Mozzarella, presunto cozido, ovos caipira, parmesão ralado e noz-moscada.', preco: 78, img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&q=70' },
+        { id: 10, nome: 'Tartufo Nero', desc: 'Base de creme de trufa, mozzarella, cogumelos variados e lascas de trufa negra.', preco: 115, img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&q=70' },
+      ]
+    },
+    {
+      cat: 'Veganas',
+      items: [
+        { id: 11, nome: 'Primavera Vegana', desc: 'Base de tomate, abobrinha grelhada, berinjela, pimentões coloridos e pesto sem queijo.', preco: 68, img: 'https://images.unsplash.com/photo-1555072956-7758afb20e8f?w=300&q=70' },
+        { id: 12, nome: 'Funghi e Espinafre', desc: 'Creme de castanha-de-caju, cogumelos salteados, espinafre fresco e alho confitado.', preco: 72, img: 'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=300&q=70' },
+        { id: 13, nome: 'Mediterrânea', desc: 'Tapenade de azeitona, tomate seco, alcachofra marinada, rúcula e azeite de ervas.', preco: 70, img: 'https://images.unsplash.com/photo-1601924582970-9238bcb495d9?w=300&q=70' },
+      ]
+    },
+    {
+      cat: 'Bebidas',
+      items: [
+        { id: 14, nome: 'Água Mineral 500ml', desc: 'Água mineral natural sem gás.', preco: 6, img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=300&q=70' },
+        { id: 15, nome: 'Refrigerante Lata', desc: 'Coca-Cola, Sprite ou Guaraná. Informe a preferência nas observações.', preco: 8, img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=300&q=70' },
+        { id: 16, nome: 'Suco Natural 300ml', desc: 'Laranja, limão ou maracujá. Informe a preferência nas observações.', preco: 12, img: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300&q=70' },
+        { id: 17, nome: 'Vinho Tinto Taça', desc: 'Seleção da casa. Disponível apenas para retirada no salão.', preco: 28, img: 'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=300&q=70' },
+      ]
+    }
+  ];
+
+  // ── STATE ──
+  let cart = [];
+
+  // ── RENDER MENU ──
+  function renderMenu() {
+    const tabsEl = document.getElementById('cat-tabs');
+    const listEl = document.getElementById('menu-list');
+    tabsEl.innerHTML = '';
+    listEl.innerHTML = '';
+    CARDAPIO.forEach((cat, idx) => {
+      const tab = document.createElement('button');
+      tab.className = 'cat-tab' + (idx === 0 ? ' active' : '');
+      tab.textContent = cat.cat;
+      tab.onclick = () => {
+        document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('cat-' + idx).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      tabsEl.appendChild(tab);
+
+      const section = document.createElement('div');
+      section.id = 'cat-' + idx;
+      section.innerHTML = `<div class="cat-header">${cat.cat}</div>`;
+      const ul = document.createElement('div');
+      ul.className = 'pizza-list';
+      cat.items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'pizza-item';
+        div.innerHTML = `
+          <img class="pizza-img" src="${item.img}" alt="${item.nome}" onerror="this.style.display='none'">
+          <div class="pizza-details">
+            <div class="pizza-item-name">${item.nome}</div>
+            <div class="pizza-item-desc">${item.desc}</div>
+            <div class="pizza-item-footer">
+              <span class="pizza-item-price">R$ ${item.preco.toFixed(2).replace('.',',')}</span>
+              <button class="add-btn" id="addbtn-${item.id}" onclick="addToCart(${item.id})">+ Adicionar</button>
+            </div>
+          </div>`;
+        ul.appendChild(div);
+      });
+      section.appendChild(ul);
+      listEl.appendChild(section);
+    });
+  }
+
+  // ── CART ──
+  function addToCart(id) {
+    const all = CARDAPIO.flatMap(c => c.items);
+    const item = all.find(i => i.id === id);
+    if (!item) return;
+    const existing = cart.find(c => c.id === id);
+    if (existing) existing.qty++;
+    else cart.push({ ...item, qty: 1 });
+    renderCart();
+    const btn = document.getElementById('addbtn-' + id);
+    if (btn) { btn.textContent = '✓ Adicionado'; btn.classList.add('added'); setTimeout(() => { btn.textContent = '+ Adicionar'; btn.classList.remove('added'); }, 1000); }
+    showToast(`✓ ${item.nome} adicionada!`, true);
+  }
+
+  function changeQty(id, delta) {
+    const idx = cart.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function removeItem(id) {
+    cart = cart.filter(c => c.id !== id);
+    renderCart();
+  }
+
+  function renderCart() {
+    const el = document.getElementById('cart-items');
+    const emptyEl = document.getElementById('cart-empty');
+    const totalWrap = document.getElementById('cart-total-wrap');
+    const countEl = document.getElementById('cart-count');
+    el.innerHTML = '';
+    const total = cart.reduce((s, c) => s + c.preco * c.qty, 0);
+    const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+    countEl.textContent = totalQty;
+    if (cart.length === 0) {
+      el.appendChild(document.getElementById('cart-empty') || (() => { const d = document.createElement('div'); d.id='cart-empty'; d.className='cart-empty'; d.innerHTML='Nenhum item ainda.<br>Adicione pizzas ao lado! 🍕'; return d; })());
+      document.getElementById('cart-empty') && (document.getElementById('cart-empty').style.display = '');
+      totalWrap.style.display = 'none';
+      return;
+    }
+    if (emptyEl) emptyEl.style.display = 'none';
+    totalWrap.style.display = '';
+    cart.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <span class="cart-item-name">${item.nome}</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id}, +1)">+</button>
+        </div>
+        <span class="cart-item-price">R$ ${(item.preco * item.qty).toFixed(2).replace('.',',')}</span>
+        <button class="remove-btn" onclick="removeItem(${item.id})">✕</button>`;
+      el.appendChild(div);
+    });
+    document.getElementById('cart-total').textContent = 'R$ ' + total.toFixed(2).replace('.',',');
+  }
+
+  // ── PAGAMENTO ──
+  function onPayChange() {
+    const val = document.querySelector('input[name="pagamento"]:checked')?.value;
+    document.getElementById('troco-wrap').classList.toggle('show', val === 'Dinheiro');
+  }
+  function onTrocoChange() {
+    const precisa = document.getElementById('precisa-troco').value;
+    document.getElementById('troco-valor-wrap').style.display = precisa === 'sim' ? '' : 'none';
+  }
+
+  // ── ENVIAR PEDIDO ──
+  function enviarPedido() {
+    if (cart.length === 0) { showToast('⚠️ Adicione pelo menos uma pizza!'); return; }
+    const rua    = document.getElementById('e-rua').value.trim();
+    const num    = document.getElementById('e-num').value.trim();
+    const bairro = document.getElementById('e-bairro').value.trim();
+    const nome   = document.getElementById('c-nome').value.trim();
+    const tel    = document.getElementById('c-tel').value.trim();
+    const pagto  = document.querySelector('input[name="pagamento"]:checked')?.value;
+    if (!rua || !num || !bairro) { showToast('⚠️ Preencha o endereço completo!'); return; }
+    if (!nome || !tel) { showToast('⚠️ Informe seu nome e telefone!'); return; }
+    if (!pagto) { showToast('⚠️ Selecione a forma de pagamento!'); return; }
+
+    const quadra = document.getElementById('e-quadra').value.trim();
+    const lote   = document.getElementById('e-lote').value.trim();
+    const comp   = document.getElementById('e-comp').value.trim();
+    const ref    = document.getElementById('e-ref').value.trim();
+    const obs    = document.getElementById('p-obs').value.trim();
+    const precisa = document.getElementById('precisa-troco').value;
+    const trocoVal = document.getElementById('troco-valor').value.trim();
+    const total  = cart.reduce((s, c) => s + c.preco * c.qty, 0);
+
+    // Monta a mensagem
+    let msg = '🍕 *NOVO PEDIDO DELIVERY — Napoli d\'Oro*\n';
+    msg += '━━━━━━━━━━━━━━━━━━━━\n\n';
+
+    msg += '🛒 *ITENS DO PEDIDO:*\n';
+    cart.forEach(item => {
+      msg += `  • ${item.qty}x ${item.nome} — R$ ${(item.preco * item.qty).toFixed(2).replace('.',',')}\n`;
+    });
+    msg += `\n💰 *TOTAL: R$ ${total.toFixed(2).replace('.',',')}*\n\n`;
+
+    msg += '━━━━━━━━━━━━━━━━━━━━\n';
+    msg += '📍 *ENDEREÇO DE ENTREGA:*\n';
+    msg += `  Rua/Av: ${rua}, Nº ${num}\n`;
+    if (quadra) msg += `  Quadra: ${quadra}\n`;
+    if (lote)   msg += `  Lote: ${lote}\n`;
+    if (comp)   msg += `  Complemento: ${comp}\n`;
+    msg += `  Bairro: ${bairro}\n`;
+    if (ref)    msg += `  Referência: ${ref}\n`;
+    msg += '\n';
+
+    msg += '━━━━━━━━━━━━━━━━━━━━\n';
+    msg += '👤 *DADOS DO CLIENTE:*\n';
+    msg += `  Nome: ${nome}\n`;
+    msg += `  Telefone: ${tel}\n\n`;
+
+    msg += '━━━━━━━━━━━━━━━━━━━━\n';
+    msg += '💳 *PAGAMENTO:*\n';
+    msg += `  Forma: ${pagto}\n`;
+    if (pagto === 'Dinheiro') {
+      if (precisa === 'sim' && trocoVal) msg += `  Troco para: ${trocoVal}\n`;
+      else msg += `  Troco: Não precisa\n`;
+    }
+    if (pagto === 'Pix na hora') msg += `  ⚡ Pix será enviado ao confirmar o pedido\n`;
+    msg += '\n';
+
+    if (obs) { msg += `📝 *OBSERVAÇÕES:* ${obs}\n\n`; }
+    msg += '━━━━━━━━━━━━━━━━━━━━\n';
+    msg += '_Pedido feito pelo site napolidoro.com.br_';
+
+    window.open(`https://wa.me/${WHATSAPP_PIZZARIA}?text=${encodeURIComponent(msg)}`, '_blank');
+    showToast('✓ Abrindo WhatsApp...', true);
+  }
+
+  function scrollToCart() {
+    document.getElementById('order-col').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showToast(msg, ok = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.toggle('ok', ok);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Init
+  renderMenu();
+</script>
+</body>
+</html>

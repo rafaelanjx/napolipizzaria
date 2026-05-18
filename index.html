@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Napoli d'Oro — Pizzaria Artesanal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --crust: #1a0f02; --ember: #c4380a; --gold: #d4a017;
+      --cream: #f5ead6; --smoke: #2e1c0a; --ash: #8a6a4a; --white: #fdf8f0;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--crust); color: var(--cream); font-family: 'Cormorant Garamond', Georgia, serif; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.35; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"); }
+    nav { position: fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:1.4rem 4rem; background:linear-gradient(to bottom,rgba(26,15,2,.95),transparent); transition:background .4s; }
+    nav.scrolled { background:rgba(26,15,2,.97); border-bottom:1px solid rgba(212,160,23,.2); }
+    .logo { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:900; letter-spacing:.04em; color:var(--gold); }
+    .logo span { font-style:italic; color:var(--cream); }
+    .nav-links { display:flex; gap:2rem; list-style:none; }
+    .nav-links a { font-family:'Bebas Neue',sans-serif; font-size:.9rem; letter-spacing:.15em; color:var(--cream); text-decoration:none; opacity:.75; transition:opacity .2s,color .2s; }
+    .nav-links a:hover { opacity:1; color:var(--gold); }
+    .nav-cta { font-family:'Bebas Neue',sans-serif; font-size:.9rem; letter-spacing:.12em; color:var(--crust); background:var(--gold); padding:.55rem 1.6rem; text-decoration:none; transition:background .2s,transform .15s; }
+    .nav-cta:hover { background:var(--ember); color:var(--white); transform:translateY(-1px); }
+    #hero { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; }
+    .hero-bg { position:absolute; inset:0; background: radial-gradient(ellipse 80% 60% at 50% 80%,rgba(196,56,10,.18) 0%,transparent 65%), radial-gradient(ellipse 100% 100% at 50% 50%,rgba(26,15,2,0) 30%,rgba(26,15,2,.85) 100%), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1600&q=80') center/cover no-repeat; transform:scale(1.05); animation:heroZoom 18s ease-out forwards; }
+    @keyframes heroZoom { to { transform:scale(1); } }
+    .hero-content { position:relative; z-index:2; max-width:900px; padding:0 2rem; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    .hero-label { font-family:'Bebas Neue',sans-serif; font-size:.85rem; letter-spacing:.3em; color:var(--gold); margin-bottom:1.2rem; opacity:0; animation:fadeUp .8s .3s ease both; }
+    .hero-title { font-family:'Playfair Display',serif; font-size:clamp(3.5rem,9vw,8rem); font-weight:900; line-height:.95; color:var(--white); margin-bottom:1.5rem; opacity:0; animation:fadeUp .8s .5s ease both; }
+    .hero-title em { font-style:italic; color:var(--gold); display:block; }
+    .hero-sub { font-size:1.3rem; font-weight:300; color:var(--cream); max-width:500px; margin:0 auto 2.5rem; line-height:1.6; opacity:0; animation:fadeUp .8s .7s ease both; }
+    .hero-actions { display:flex; gap:1.2rem; justify-content:center; flex-wrap:wrap; opacity:0; animation:fadeUp .8s .9s ease both; }
+    .btn-primary { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.15em; background:var(--ember); color:var(--white); padding:1rem 2.8rem; text-decoration:none; transition:background .2s,transform .15s,box-shadow .2s; box-shadow:0 8px 30px rgba(196,56,10,.45); display:inline-block; }
+    .btn-primary:hover { background:#d94010; transform:translateY(-2px); box-shadow:0 12px 40px rgba(196,56,10,.6); }
+    .btn-secondary { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.15em; border:1.5px solid rgba(212,160,23,.5); color:var(--gold); padding:1rem 2.8rem; text-decoration:none; transition:border-color .2s,background .2s,transform .15s; display:inline-block; }
+    .btn-secondary:hover { border-color:var(--gold); background:rgba(212,160,23,.08); transform:translateY(-2px); }
+    .hero-scroll { position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:.5rem; font-family:'Bebas Neue',sans-serif; font-size:.7rem; letter-spacing:.2em; color:rgba(245,234,214,.4); animation:bounce 2s infinite; }
+    .hero-scroll::after { content:''; width:1px; height:40px; background:linear-gradient(to bottom,rgba(245,234,214,.4),transparent); }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+    section { padding:7rem 4rem; }
+    .section-label { font-family:'Bebas Neue',sans-serif; font-size:.8rem; letter-spacing:.3em; color:var(--ember); margin-bottom:.8rem; }
+    .section-title { font-family:'Playfair Display',serif; font-size:clamp(2.2rem,4.5vw,3.8rem); font-weight:700; line-height:1.1; margin-bottom:1.2rem; }
+    .section-title em { font-style:italic; color:var(--gold); }
+    .section-body { font-size:1.15rem; font-weight:300; line-height:1.8; color:var(--ash); max-width:540px; }
+    #about { display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:center; max-width:1300px; margin:0 auto; }
+    .about-img-wrap { position:relative; }
+    .about-img-wrap img { width:100%; aspect-ratio:4/5; object-fit:cover; display:block; }
+    .about-badge { position:absolute; bottom:-2rem; right:-2rem; width:130px; height:130px; background:var(--ember); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-family:'Playfair Display',serif; }
+    .about-badge strong { font-size:2.5rem; font-weight:900; color:var(--white); line-height:1; }
+    .about-badge span { font-size:.7rem; color:rgba(255,255,255,.8); letter-spacing:.05em; }
+    .about-stats { display:flex; gap:2.5rem; margin-top:3rem; padding-top:2rem; border-top:1px solid rgba(212,160,23,.15); }
+    .stat-num { font-family:'Playfair Display',serif; font-size:2.4rem; font-weight:900; color:var(--gold); }
+    .stat-label { font-size:.85rem; color:var(--ash); letter-spacing:.05em; }
+    #menu { background:var(--smoke); }
+    .menu-inner { max-width:1300px; margin:0 auto; }
+    .menu-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:3.5rem; flex-wrap:wrap; gap:1.5rem; }
+    .menu-tabs { display:flex; gap:.3rem; margin-top:2rem; }
+    .tab { font-family:'Bebas Neue',sans-serif; font-size:.85rem; letter-spacing:.15em; padding:.5rem 1.4rem; cursor:pointer; color:var(--ash); border:1px solid transparent; transition:all .2s; background:none; }
+    .tab.active,.tab:hover { color:var(--gold); border-color:rgba(212,160,23,.3); }
+    .pizza-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+    .pizza-card { position:relative; overflow:hidden; cursor:pointer; }
+    .pizza-card img { width:100%; aspect-ratio:1; object-fit:cover; display:block; transition:transform .6s ease; filter:brightness(.8) saturate(1.1); }
+    .pizza-card:hover img { transform:scale(1.08); filter:brightness(.65) saturate(1.3); }
+    .pizza-name-overlay { position:absolute; bottom:0; left:0; right:0; padding:1.5rem 2rem; background:linear-gradient(to top,rgba(26,15,2,.85),transparent); }
+    .pizza-name { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:var(--white); }
+    .pizza-price { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; color:var(--gold); letter-spacing:.08em; }
+    .pizza-info { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:2rem; background:linear-gradient(to top,rgba(26,15,2,.92) 0%,transparent 60%); opacity:0; transition:opacity .35s; }
+    .pizza-card:hover .pizza-info { opacity:1; }
+    .pizza-desc { font-size:.9rem; color:rgba(245,234,214,.75); margin-top:.4rem; line-height:1.5; }
+    #process { max-width:1300px; margin:0 auto; }
+    .process-header { text-align:center; margin-bottom:5rem; }
+    .process-header .section-body { margin:0 auto; text-align:center; }
+    .process-steps { display:grid; grid-template-columns:repeat(4,1fr); position:relative; }
+    .process-steps::before { content:''; position:absolute; top:2.5rem; left:10%; right:10%; height:1px; background:linear-gradient(to right,transparent,rgba(212,160,23,.3) 20%,rgba(212,160,23,.3) 80%,transparent); }
+    .step { text-align:center; padding:0 1.5rem; }
+    .step-num { width:5rem; height:5rem; background:var(--crust); border:1px solid rgba(212,160,23,.3); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1.8rem; font-family:'Playfair Display',serif; font-size:1.6rem; font-style:italic; color:var(--gold); position:relative; z-index:1; }
+    .step h3 { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; color:var(--white); margin-bottom:.8rem; }
+    .step p { font-size:1rem; color:var(--ash); line-height:1.7; }
+    #testimonials { background:var(--smoke); text-align:center; }
+    .test-inner { max-width:1100px; margin:0 auto; }
+    .test-header { margin-bottom:4rem; }
+    .testimonial-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; }
+    .testimonial { background:rgba(255,255,255,.03); border:1px solid rgba(212,160,23,.12); padding:2.5rem; text-align:left; position:relative; }
+    .testimonial::before { content:'"'; position:absolute; top:1rem; right:1.5rem; font-family:'Playfair Display',serif; font-size:5rem; color:rgba(212,160,23,.12); line-height:1; }
+    .stars { color:var(--gold); font-size:.9rem; margin-bottom:1.2rem; letter-spacing:.1em; }
+    .test-text { font-size:1.05rem; font-style:italic; color:var(--cream); line-height:1.75; margin-bottom:1.5rem; }
+    .test-author { font-family:'Bebas Neue',sans-serif; font-size:.85rem; letter-spacing:.15em; color:var(--ash); }
+    .test-author span { color:var(--ember); }
+    #reserva { max-width:900px; margin:0 auto; }
+    .reserva-box { border:1px solid rgba(212,160,23,.2); padding:5rem 4rem; position:relative; overflow:hidden; text-align:center; }
+    .reserva-box::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center bottom,rgba(196,56,10,.08),transparent 70%); pointer-events:none; }
+    .reserva-box .section-body { margin:0 auto 3rem; text-align:center; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+    .form-field { display:flex; flex-direction:column; text-align:left; }
+    .form-field label { font-family:'Bebas Neue',sans-serif; font-size:.75rem; letter-spacing:.2em; color:var(--ash); margin-bottom:.5rem; }
+    .form-field input,.form-field select,.form-field textarea { background:rgba(255,255,255,.04); border:1px solid rgba(212,160,23,.2); color:var(--cream); padding:.9rem 1.2rem; font-family:'Cormorant Garamond',serif; font-size:1rem; outline:none; transition:border-color .2s; -webkit-appearance:none; width:100%; }
+    .form-field input:focus,.form-field select:focus,.form-field textarea:focus { border-color:var(--gold); }
+    .form-field select option { background:var(--crust); }
+    .form-field textarea { resize:vertical; min-height:80px; }
+    .submit-btn { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.18em; background:#25D366; color:var(--white); border:none; padding:1.1rem 3.5rem; cursor:pointer; margin-top:1.5rem; transition:background .2s,transform .15s,box-shadow .2s; box-shadow:0 6px 25px rgba(37,211,102,.35); display:inline-flex; align-items:center; gap:.8rem; }
+    .submit-btn:hover { background:#1ebe5d; transform:translateY(-2px); box-shadow:0 10px 35px rgba(37,211,102,.5); }
+    .submit-btn svg { width:22px; height:22px; fill:currentColor; flex-shrink:0; }
+    .delivery-banner { background:var(--ember); padding:2rem 4rem; text-align:center; }
+    .delivery-banner p { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.2em; color:var(--white); margin-bottom:1rem; }
+    .delivery-link { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.15em; background:var(--white); color:var(--ember); padding:.85rem 2.5rem; text-decoration:none; display:inline-block; transition:transform .15s,box-shadow .2s; box-shadow:0 4px 20px rgba(0,0,0,.3); }
+    .delivery-link:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,.4); }
+    footer { background:#0d0701; border-top:1px solid rgba(212,160,23,.1); padding:4rem; }
+    .footer-inner { max-width:1300px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; }
+    .footer-brand .logo { font-size:1.8rem; display:block; margin-bottom:1rem; }
+    .footer-tagline { font-size:1rem; font-style:italic; color:var(--ash); line-height:1.6; }
+    .footer-col h4 { font-family:'Bebas Neue',sans-serif; font-size:.8rem; letter-spacing:.25em; color:var(--gold); margin-bottom:1.4rem; }
+    .footer-col ul { list-style:none; }
+    .footer-col ul li { margin-bottom:.7rem; }
+    .footer-col ul li a { font-size:.95rem; color:var(--ash); text-decoration:none; transition:color .2s; }
+    .footer-col ul li a:hover { color:var(--cream); }
+    .footer-col address { font-style:normal; font-size:.95rem; color:var(--ash); line-height:1.8; }
+    .footer-bottom { max-width:1300px; margin:3rem auto 0; padding-top:2rem; border-top:1px solid rgba(255,255,255,.05); display:flex; justify-content:space-between; align-items:center; font-size:.85rem; color:rgba(138,106,74,.5); }
+    .social-links { display:flex; gap:1.2rem; }
+    .social-links a { color:rgba(138,106,74,.5); text-decoration:none; transition:color .2s; }
+    .social-links a:hover { color:var(--gold); }
+    .reveal { opacity:0; transform:translateY(30px); transition:opacity .8s ease,transform .8s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .toast { position:fixed; bottom:2rem; right:2rem; background:#25D366; color:#fff; font-family:'Bebas Neue',sans-serif; font-size:.9rem; letter-spacing:.15em; padding:1rem 1.8rem; z-index:9998; transform:translateY(100px); opacity:0; transition:all .4s; border-radius:2px; box-shadow:0 4px 20px rgba(0,0,0,.3); }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast.erro { background:var(--ember); }
+    @media(max-width:900px){
+      nav{padding:1.2rem 1.5rem;} .nav-links{display:none;} section{padding:5rem 1.5rem;}
+      #about{grid-template-columns:1fr;gap:3rem;} .about-badge{right:0;bottom:-1.5rem;}
+      .pizza-grid{grid-template-columns:1fr 1fr;} .process-steps{grid-template-columns:1fr 1fr;gap:3rem;}
+      .process-steps::before{display:none;} .testimonial-grid{grid-template-columns:1fr;}
+      .form-row{grid-template-columns:1fr;} .footer-inner{grid-template-columns:1fr 1fr;}
+      .reserva-box{padding:3rem 1.5rem;} .delivery-banner{padding:2rem 1.5rem;}
+    }
+    @media(max-width:600px){ .pizza-grid{grid-template-columns:1fr;} .process-steps{grid-template-columns:1fr;} .footer-inner{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="logo">Napoli <span>d'Oro</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">Nossa História</a></li>
+    <li><a href="#menu">Cardápio</a></li>
+    <li><a href="#process">Processo</a></li>
+    <li><a href="#testimonials">Avaliações</a></li>
+    <li><a href="pedidos.html">🍕 Pedir Delivery</a></li>
+  </ul>
+  <a href="#reserva" class="nav-cta">Reservar Mesa</a>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-label">Pizzaria Artesanal · Desde 1998</p>
+    <h1 class="hero-title">A Autêntica<br><em>Pizza Napolitana</em></h1>
+    <p class="hero-sub">Massa fermentada 72h, forno a lenha a 480°C e ingredientes importados diretamente de Nápoles.</p>
+    <div class="hero-actions">
+      <a href="pedidos.html" class="btn-primary">🛵 Pedir Delivery</a>
+      <a href="#reserva" class="btn-secondary">Reservar Mesa</a>
+    </div>
+  </div>
+  <div class="hero-scroll">SCROLL</div>
+</section>
+
+<div class="delivery-banner">
+  <p>🛵 DELIVERY DISPONÍVEL — Monte seu pedido e receba em casa!</p>
+  <a href="pedidos.html" class="delivery-link">Ver Cardápio Completo →</a>
+</div>
+
+<section>
+  <div id="about" class="reveal">
+    <div class="about-img-wrap">
+      <img src="https://images.unsplash.com/photo-1571997478779-2adcbbe9ab2f?w=800&q=80" alt="Pizza saindo do forno a lenha" />
+      <div class="about-badge"><strong>26</strong><span>anos de<br>tradição</span></div>
+    </div>
+    <div class="about-text">
+      <p class="section-label">Nossa História</p>
+      <h2 class="section-title">Tradição que<br><em>aquece a alma</em></h2>
+      <p class="section-body">Tudo começou quando o nono Giuseppe Russo trouxe da Itália suas receitas centenárias. Hoje, três gerações depois, mantemos o mesmo compromisso: cada pizza é uma obra de arte feita com respeito ao tempo, ao fogo e aos ingredientes.</p>
+      <p class="section-body" style="margin-top:1.2rem">Nosso forno foi construído por mestres pizzaiolos napolitanos e chega a 480°C — a temperatura exata para o cozimento perfeito em 60 segundos.</p>
+      <div class="about-stats">
+        <div class="stat"><div class="stat-num">48k+</div><div class="stat-label">Pizzas servidas/ano</div></div>
+        <div class="stat"><div class="stat-num">32</div><div class="stat-label">Sabores no cardápio</div></div>
+        <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Avaliação média</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="menu-inner">
+    <div class="menu-header reveal">
+      <div>
+        <p class="section-label">Cardápio</p>
+        <h2 class="section-title">Nossas<br><em>Especialidades</em></h2>
+      </div>
+      <div><div class="menu-tabs"><button class="tab active">Clássicas</button><button class="tab">Especiais</button><button class="tab">Veganas</button></div></div>
+    </div>
+    <div class="pizza-grid reveal">
+      <div class="pizza-card"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=80" alt="Margherita"><div class="pizza-name-overlay"><div class="pizza-name">Margherita D.O.P.</div><div class="pizza-price">R$ 62</div></div><div class="pizza-info"><div class="pizza-name">Margherita D.O.P.</div><div class="pizza-price">R$ 62</div><div class="pizza-desc">Molho San Marzano, mozzarella de búfala, manjericão fresco e azeite extra virgem.</div></div></div>
+      <div class="pizza-card"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80" alt="Diavola"><div class="pizza-name-overlay"><div class="pizza-name">Diavola</div><div class="pizza-price">R$ 74</div></div><div class="pizza-info"><div class="pizza-name">Diavola</div><div class="pizza-price">R$ 74</div><div class="pizza-desc">Salame picante calabrese, molho picante, mozzarella fior di latte e pimenta calabresa.</div></div></div>
+      <div class="pizza-card"><img src="https://images.unsplash.com/photo-1601924582970-9238bcb495d9?w=600&q=80" alt="Quattro Formaggi"><div class="pizza-name-overlay"><div class="pizza-name">Quattro Formaggi</div><div class="pizza-price">R$ 82</div></div><div class="pizza-info"><div class="pizza-name">Quattro Formaggi</div><div class="pizza-price">R$ 82</div><div class="pizza-desc">Mozzarella, gorgonzola DOP, parmesão reggiano e taleggio com mel de acácia.</div></div></div>
+      <div class="pizza-card"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80" alt="Prosciutto e Funghi"><div class="pizza-name-overlay"><div class="pizza-name">Prosciutto e Funghi</div><div class="pizza-price">R$ 88</div></div><div class="pizza-info"><div class="pizza-name">Prosciutto e Funghi</div><div class="pizza-price">R$ 88</div><div class="pizza-desc">Presunto de Parma 24 meses, cogumelos porcini, mozzarella e trufa negra ralada.</div></div></div>
+      <div class="pizza-card"><img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=600&q=80" alt="Burrata Napoli"><div class="pizza-name-overlay"><div class="pizza-name">Burrata Napoli</div><div class="pizza-price">R$ 95</div></div><div class="pizza-info"><div class="pizza-name">Burrata Napoli</div><div class="pizza-price">R$ 95</div><div class="pizza-desc">Burrata fresca importada, tomate cherry assado, pesto de manjericão e rúcula selvagem.</div></div></div>
+      <div class="pizza-card"><img src="https://images.unsplash.com/photo-1555072956-7758afb20e8f?w=600&q=80" alt="Nduja Speciale"><div class="pizza-name-overlay"><div class="pizza-name">Nduja Speciale</div><div class="pizza-price">R$ 92</div></div><div class="pizza-info"><div class="pizza-name">Nduja Speciale</div><div class="pizza-price">R$ 92</div><div class="pizza-desc">Nduja calabresa artesanal, stracciatella, cebola caramelizada e azeite com alho negro.</div></div></div>
+    </div>
+    <div style="text-align:center;margin-top:3rem"><a href="pedidos.html" class="btn-primary">Ver Cardápio Completo e Pedir →</a></div>
+  </div>
+</section>
+
+<section>
+  <div id="process">
+    <div class="process-header reveal">
+      <p class="section-label">Nosso Método</p>
+      <h2 class="section-title">Do trigo ao<br><em>forno a lenha</em></h2>
+      <p class="section-body">Seguimos o protocolo da Associazione Verace Pizza Napoletana, o padrão mais rigoroso do mundo.</p>
+    </div>
+    <div class="process-steps reveal">
+      <div class="step"><div class="step-num">I</div><h3>Farinha Tipo 00</h3><p>Moída em moinhos centenários de Nápoles. Proteína ideal para a elasticidade perfeita da massa.</p></div>
+      <div class="step"><div class="step-num">II</div><h3>Fermentação Lenta</h3><p>72 horas de maturação a frio com fermento natural. Sabor complexo e digestibilidade superior.</p></div>
+      <div class="step"><div class="step-num">III</div><h3>Abertura à Mão</h3><p>Sem rolo, sem pressa. Cada disco é aberto à mão preservando as bolhas de ar da fermentação.</p></div>
+      <div class="step"><div class="step-num">IV</div><h3>Forno a 480°C</h3><p>60 segundos de cozimento intenso. Casca perfeita: crocante por fora, macia por dentro.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="test-inner">
+    <div class="test-header reveal">
+      <p class="section-label">Avaliações</p>
+      <h2 class="section-title">O que nossos<br><em>clientes dizem</em></h2>
+    </div>
+    <div class="testimonial-grid reveal">
+      <div class="testimonial"><div class="stars">★★★★★</div><p class="test-text">A melhor pizza que já comi fora da Itália. A massa tem aquele sabor de fermentação natural que só quem esteve em Nápoles reconhece.</p><div class="test-author">Fernanda Oliveira <span>· São Paulo</span></div></div>
+      <div class="testimonial"><div class="stars">★★★★★</div><p class="test-text">Comemorei meu aniversário aqui e foi perfeito. Ambiente incrível, serviço impecável e a Margherita simplesmente sensacional.</p><div class="test-author">Ricardo Mendes <span>· Regular há 8 anos</span></div></div>
+      <div class="testimonial"><div class="stars">★★★★★</div><p class="test-text">Trouxe meus sócios italianos e eles ficaram impressionados. Um deles disse que estava melhor do que em Nápoles!</p><div class="test-author">Marcelo Costa <span>· Empresário</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div id="reserva" class="reveal">
+    <div class="reserva-box">
+      <p class="section-label">Reserve sua Mesa</p>
+      <h2 class="section-title">Garanta sua<br><em>experiência</em></h2>
+      <p class="section-body">Sua reserva será enviada diretamente para o nosso WhatsApp e confirmaremos em instantes!</p>
+      <div class="form-row" style="margin-top:2.5rem">
+        <div class="form-field"><label>Nome Completo *</label><input type="text" id="r-nome" placeholder="Ex: Giovanni Russo" /></div>
+        <div class="form-field"><label>Telefone / WhatsApp *</label><input type="tel" id="r-tel" placeholder="(11) 99999-9999" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Data *</label><input type="date" id="r-data" /></div>
+        <div class="form-field"><label>Horário *</label>
+          <select id="r-hora"><option value="">Selecione</option><option>18h00</option><option>18h30</option><option>19h00</option><option>19h30</option><option>20h00</option><option>20h30</option><option>21h00</option><option>21h30</option><option>22h00</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Número de Pessoas *</label>
+          <select id="r-pessoas"><option value="">Selecione</option><option>1–2 pessoas</option><option>3–4 pessoas</option><option>5–6 pessoas</option><option>7+ pessoas (grupo)</option></select>
+        </div>
+        <div class="form-field"><label>Ocasião Especial</label>
+          <select id="r-ocasiao"><option>Nenhuma</option><option>Aniversário</option><option>Jantar Romântico</option><option>Confraternização</option><option>Reunião de Negócios</option></select>
+        </div>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr">
+        <div class="form-field"><label>Observações</label><textarea id="r-obs" placeholder="Preferência de mesa, restrição alimentar ou pedido especial..."></textarea></div>
+      </div>
+      <button class="submit-btn" onclick="enviarReserva()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        Enviar Reserva via WhatsApp
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><span class="logo">Napoli <span>d'Oro</span></span><p class="footer-tagline">Três gerações de tradição napolitana. Uma paixão por pizza artesanal que atravessa o Atlântico.</p></div>
+    <div class="footer-col"><h4>Navegação</h4><ul><li><a href="#about">Nossa História</a></li><li><a href="#menu">Cardápio</a></li><li><a href="#process">Nosso Método</a></li><li><a href="pedidos.html">Pedir Delivery</a></li><li><a href="#reserva">Reservas</a></li></ul></div>
+    <div class="footer-col"><h4>Horários</h4><ul><li><a href="#">Ter – Qui: 18h–23h</a></li><li><a href="#">Sex – Sáb: 18h–00h</a></li><li><a href="#">Domingo: 12h–22h</a></li><li><a href="#">Segunda: Fechado</a></li></ul></div>
+    <div class="footer-col"><h4>Contato</h4><address>Rua Napoli, 248<br>Jardins, São Paulo – SP<br><br>(11) 3456-7890<br>contato@napolidoro.com.br</address></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Napoli d'Oro. Todos os direitos reservados.</span>
+    <div class="social-links"><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">WhatsApp</a></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ══════════════════════════════════════════════
+  //  ⚠️  TROQUE pelo número real da pizzaria
+  //  Formato: código do país + DDD + número (só dígitos)
+  //  Ex: Brasil (55) + 62 (Goiânia) + número
+  const WHATSAPP_PIZZARIA = '5562999999999';
+  // ══════════════════════════════════════════════
+
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); });
+  });
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => { const t = document.querySelector(a.getAttribute('href')); if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); } });
+  });
+
+  function showToast(msg, erro = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.toggle('erro', erro);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function enviarReserva() {
+    const nome    = document.getElementById('r-nome').value.trim();
+    const tel     = document.getElementById('r-tel').value.trim();
+    const data    = document.getElementById('r-data').value;
+    const hora    = document.getElementById('r-hora').value;
+    const pessoas = document.getElementById('r-pessoas').value;
+    const ocasiao = document.getElementById('r-ocasiao').value;
+    const obsVal  = document.getElementById('r-obs').value.trim();
+
+    if (!nome || !tel || !data || !hora || !pessoas) {
+      showToast('⚠️ Preencha todos os campos obrigatórios!', true);
+      return;
+    }
+
+    const dataFmt = new Date(data + 'T12:00:00').toLocaleDateString('pt-BR');
+
+    let msg = '🍕 *NOVA RESERVA — Napoli d\'Oro*\n';
+    msg += '━━━━━━━━━━━━━━━━━━━━\n';
+    msg += `👤 *Nome:* ${nome}\n`;
+    msg += `📞 *Telefone:* ${tel}\n`;
+    msg += `📅 *Data:* ${dataFmt}\n`;
+    msg += `🕐 *Horário:* ${hora}\n`;
+    msg += `👥 *Pessoas:* ${pessoas}\n`;
+    msg += `🎉 *Ocasião:* ${ocasiao}\n`;
+    if (obsVal) msg += `📝 *Obs:* ${obsVal}\n`;
+    msg += '━━━━━━━━━━━━━━━━━━━━\n';
+    msg += '_Enviado pelo site napolidoro.com.br_';
+
+    window.open(`https://wa.me/${WHATSAPP_PIZZARIA}?text=${encodeURIComponent(msg)}`, '_blank');
+    showToast('✓ Abrindo WhatsApp...');
+  }
+</script>
+</body>
+</html>
